@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaskFlow • Task Manager</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e2937;
+      --accent: #6366f1;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: linear-gradient(180deg, #0f172a 0%, #1e2937 100%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem 1rem;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2.5rem;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: white;
+    }
+
+    .logo i {
+      color: #6366f1;
+    }
+
+    h1 {
+      font-size: 1.1rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .panel {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 1.8rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(99, 102, 241, 0.15);
+      margin-bottom: 2rem;
+    }
+
+    .panel h2 {
+      margin-bottom: 1.2rem;
+      color: #c7d2fe;
+      font-size: 1.25rem;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 1rem;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    @media (max-width: 640px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 0.85rem 1rem;
+      background: #334155;
+      border: 1px solid #475569;
+      border-radius: 10px;
+      color: white;
+      font-size: 1rem;
+      transition: all 0.2s;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: #6366f1;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+    }
+
+    textarea {
+      min-height: 80px;
+      resize: vertical;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      padding: 0.75rem 1.5rem;
+      border: none;
+      border-radius: 10px;
+      transition: all 0.2s;
+    }
+
+    button[type="submit"] {
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      color: white;
+      font-size: 1rem;
+    }
+
+    button[type="submit"]:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
+    }
+
+    .tasks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .task-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 1.4rem;
+      border: 1px solid rgba(99, 102, 241, 0.1);
+      transition: all 0.3s ease;
+    }
+
+    .task-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 15px 30px rgba(99, 102, 241, 0.2);
+      border-color: #6366f1;
+    }
+
+    .task-card h3 {
+      font-size: 1.15rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .task-card .desc {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 1rem;
+      line-height: 1.5;
+    }
+
+    .task-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .badge {
+      padding: 0.35rem 0.8rem;
+      border-radius: 50px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .badge.completed {
+      background: #10b981;
+      color: white;
+    }
+
+    .badge.pending {
+      background: #f59e0b;
+      color: white;
+    }
+
+    .due {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 0.6rem;
+    }
+
+    .card-actions button {
+      flex: 1;
+      padding: 0.6rem;
+      font-size: 0.9rem;
+    }
+
+    .btn-edit {
+      background: #334155;
+      color: white;
+    }
+
+    .btn-delete {
+      background: #ef4444;
+      color: white;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--muted);
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 2px dashed #475569;
+    }
+
+    .empty i {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      opacity: 0.3;
+    }
+
+    .error-banner {
+      background: #7f1d1d;
+      color: #fda4af;
+      padding: 1rem;
+      border-radius: 10px;
+      margin-bottom: 1.5rem;
+      display: none;
+    }
+
+    .error-banner.visible {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">
+        <i class="fas fa-tasks"></i>
+        <span>TaskFlow</span>
+      </div>
+      <h1>Task Manager</h1>
+    </header>
+
+    <div id="error-banner" class="error-banner"></div>
+
+    <!-- Add Task Panel -->
+    <div class="panel">
+      <h2><i class="fas fa-plus-circle"></i> Add New Task</h2>
+      <form id="add-form">
+        <div class="form-grid">
+          <div>
+            <label for="title">Task Title</label>
+            <input id="title" name="title" type="text" required placeholder="What needs to be done?" />
+          </div>
+          <div>
+            <label for="due_date">Due Date</label>
+            <input id="due_date" name="due_date" type="date" />
+          </div>
+          <div class="full">
+            <label for="description">Description</label>
+            <textarea id="description" name="description" placeholder="Add more details..."></textarea>
+          </div>
+          <div class="full" style="text-align: right;">
+            <button type="submit">Create Task</button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- Tasks List -->
+    <section>
+      <h2 style="margin-bottom: 1rem; color: #c7d2fe;">Your Tasks</h2>
+      <div id="tasks-container" class="tasks-grid"></div>
+    </section>
+  </div>
+
+  <script>
+    const API = 'http://localhost:3000';
+
+    const container = document.getElementById('tasks-container');
+    const addForm = document.getElementById('add-form');
+    const errorBanner = document.getElementById('error-banner');
+
+    function showError(msg) {
+      errorBanner.textContent = msg;
+      errorBanner.classList.add('visible');
+      setTimeout(() => errorBanner.classList.remove('visible'), 5000);
+    }
+
+    async function fetchJSON(url, options = {}) {
+      const res = await fetch(url, {
+        ...options,
+        headers: { 'Content-Type': 'application/json' },
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(data?.error || 'Request failed');
+      return data;
+    }
+
+    function statusBadge(status) {
+      if (status === 'completed') {
+        return `<span class="badge completed"><i class="fas fa-check"></i> Completed</span>`;
+      }
+      return `<span class="badge pending"><i class="fas fa-clock"></i> Pending</span>`;
+    }
+
+    function formatDue(d) {
+      if (!d) return '<span style="color:#64748b">No due date</span>';
+      return new Date(d).toLocaleDateString('en-US', { 
+        month: 'short', 
+        day: 'numeric', 
+        year: 'numeric' 
+      });
+    }
+
+    function renderTasks(tasks) {
+      if (!tasks.length) {
+        container.innerHTML = `
+          <div class="empty">
+            <i class="fas fa-clipboard-list"></i>
+            <h3>No tasks yet</h3>
+            <p>Add your first task above to get started.</p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = tasks.map(t => `
+        <div class="task-card" data-id="${t.id}">
+          <h3>${t.title}</h3>
+          <p class="desc">${t.description || 'No description'}</p>
+          <div class="task-meta">
+            ${statusBadge(t.status)}
+            <span class="due">Due: ${formatDue(t.due_date)}</span>
+          </div>
+          <div class="card-actions">
+            <button class="btn-edit" data-action="edit">Edit</button>
+            <button class="btn-delete" data-action="delete">Delete</button>
+          </div>
+        </div>
+      `).join('');
+
+      // Add event listeners
+      container.querySelectorAll('.task-card').forEach(card => {
+        const id = Number(card.dataset.id);
+        card.querySelector('[data-action="edit"]').addEventListener('click', () => editTask(id));
+        card.querySelector('[data-action="delete"]').addEventListener('click', () => deleteTask(id));
+      });
+    }
+
+    async function loadTasks() {
+      try {
+        const tasks = await fetchJSON(`${API}/tasks`);
+        renderTasks(tasks);
+      } catch (err) {
+        showError(err.message);
+        container.innerHTML = `<div class="empty">Failed to load tasks. Is the API running?</div>`;
+      }
+    }
+
+    async function deleteTask(id) {
+      if (!confirm('Are you sure you want to delete this task?')) return;
+      try {
+        await fetchJSON(`${API}/tasks/${id}`, { method: 'DELETE' });
+        loadTasks();
+      } catch (err) {
+        showError(err.message);
+      }
+    }
+
+    // Simple edit (can be expanded)
+    async function editTask(id) {
+      alert(`Edit feature for task ID ${id} can be expanded here.\n\nYou can enhance this later with a modal.`);
+      // You can improve this later with a proper modal form
+    }
+
+    addForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const title = document.getElementById('title').value.trim();
+      const description = document.getElementById('description').value.trim();
+      const due_date = document.getElementById('due_date').value || null;
+
+      if (!title) {
+        showError('Title is required!');
+        return;
+      }
+
+      try {
+        await fetchJSON(`${API}/tasks`, {
+          method: 'POST',
+          body: JSON.stringify({ title, description, due_date })
+        });
+        addForm.reset();
+        loadTasks();
+      } catch (err) {
+        showError(err.message);
+      }
+    });
+
+    // Initial load
+    loadTasks();
+  </script>
+</body>
+</html>
